@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.api import ingestion_keys, interaction, outcome, release, trace
+from app.api import browser_auth, ingestion_keys, interaction, outcome, release, trace
 from app.utils.token import create_access_token
 from app.models.general import (
     IngestionAPIKey,
@@ -72,6 +72,7 @@ async def timeline_db_client():
                 )
 
             app = FastAPI()
+            app.include_router(browser_auth.router)
             app.include_router(interaction.router)
             app.include_router(trace.router)
             app.include_router(release.router)
@@ -517,3 +518,40 @@ async def test_release_comparison_and_failure_drilldown(timeline_db_client):
     assert empty["baseline"] == {k: 0 if k in counts else None for k in baseline}
     assert empty["change"]["failed_call_trace_rate_pp"] is None
     assert await failures(empty) == {"b0", "b1", "b2", "late-error"}
+
+
+@pytest.mark.anyio
+async def test_browser_session_lifecycle(timeline_db_client):
+    from datetime import datetime, timezone
+    from app.core.config import Settings
+    from app.models.general import InstanceSettings
+    from app.utils.security import hash_password
+
+    client, tenant, _, sessions = timeline_db_client
+    settings = Settings()
+    client.base_url = "https://test"
+    del client.headers["Authorization"]
+    async with sessions.begin() as db:
+        user = (await db.scalars(select(User))).one()
+        user.hashed_password = hash_password("integration-password")
+        db.add(InstanceSettings(id=1, workspace_id=tenant, initialized_at=datetime.now(timezone.utc)))
+
+    client.headers["Origin"] = settings.frontend_origin
+    login = await client.post("/auth/session/login", json={
+        "email": "test@example.org", "password": "integration-password",
+    })
+    assert login.status_code == 200, login.text
+    assert login.json()["workspace"]["id"] == str(tenant)
+    me = await client.get("/auth/me")
+    assert me.status_code == 200 and me.json() == login.json()
+    token = client.cookies[settings.session_cookie_name]
+    assert (await client.post("/auth/logout")).status_code == 403
+    client.headers["X-CSRF-Token"] = client.cookies[settings.csrf_cookie_name]
+    event = dict(trace_id="browser-test", name="resolved", event_id=str(uuid4()),
+                 occurred_at="2026-01-01T00:00:00Z")
+    assert (await client.post(f"/tenants/{tenant}/outcomes", json=event)).status_code == 200
+    assert (await client.post("/auth/logout")).status_code == 204
+    assert settings.session_cookie_name not in client.cookies
+    assert settings.csrf_cookie_name not in client.cookies
+    client.cookies.set(settings.session_cookie_name, token)
+    assert (await client.get("/auth/me")).status_code == 401

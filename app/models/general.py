@@ -186,3 +186,15 @@ class InstanceSettings(Base):
     workspace_id: Mapped[uuid_lib.UUID | None] = mapped_column(Uuid(as_uuid = True), ForeignKey("tenant.id", ondelete = "RESTRICT"), nullable = True)
     initialized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone = True), nullable = True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone = True), nullable = False, default=lambda: datetime.now(timezone.utc))
+
+
+class BrowserSession(Base):
+    __tablename__ = "browser_session"
+
+    id: Mapped[uuid_lib.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid_lib.uuid4)
+    user_id: Mapped[uuid_lib.UUID] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    csrf_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

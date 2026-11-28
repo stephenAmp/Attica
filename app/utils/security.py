@@ -24,3 +24,7 @@ def hash_payload(data: Any) -> str:
    return hashlib.sha256(
       payload.encode("utf-8")
    ).hexdigest()
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()

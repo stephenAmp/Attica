@@ -58,7 +58,7 @@ async def get_ingestion_principal(
         bind_contextvars(tenant_id=str(record.tenant_id), ingestion_key_id=str(record.id))
         principal = IngestionPrincipal(record.tenant_id, "api_key", record.id)
     else:
-        user = await get_current_user(credentials, session)
+        user = await get_current_user(request=request, credentials=credentials, session=session)
         membership = await get_tenant_membership(tenant_id, user, session)
         await write_role(membership, session)
         principal = IngestionPrincipal(membership.tenant_id, "user", user.id)

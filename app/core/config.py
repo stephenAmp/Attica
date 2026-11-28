@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     access_token_expiry_mins: int = Field(validation_alias="access_token_expiry_mins")
     refresh_token_expiry_days: int
     jwt_secret_key: str
+    session_duration_hours: int
+    cookie_secure: bool
+    session_cookie_name: str
+    csrf_cookie_name: str
+    frontend_origin: str
     attica_edition: Literal["community", "cloud"] = "community"
 
     @property

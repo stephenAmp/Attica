@@ -9,6 +9,7 @@ from app.api.middleware.request_size import RequestSizeLimitMiddleware
 from app.api.middleware.request_logging import RequestLoggingMiddleware
 from app.api.ingestion_keys import router as ingestion_keys_router
 from app.api.auth import router as auth_router
+from app.api.browser_auth import router as browser_auth_router
 from app.api.health import router
 from app.api.tenant import router as tenant_router
 from app.api.interaction import router as interaction_router
@@ -42,7 +43,7 @@ app.add_middleware(RequestSizeLimitMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[Settings().frontend_origin],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -50,6 +51,7 @@ app.add_middleware(
 
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(browser_auth_router)
 app.include_router(ingestion_keys_router)
 app.include_router(tenant_router)
 app.include_router(interaction_router)
