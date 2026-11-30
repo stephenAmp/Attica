@@ -1,0 +1,27 @@
+.releases { max-width: 70rem; margin-inline: auto; container-type: inline-size; }
+.rel-header { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding-bottom: 1.4rem; }
+.rel-header img { width: clamp(5rem, 17%, 10rem); height: clamp(5rem, 10vw, 7rem); object-fit: contain; }
+.rel-header p { max-width: 48ch; margin-bottom: 0; }
+.rel-form { padding: clamp(1rem, 2.4vw, 1.75rem); border: 1px solid var(--rule); border-radius: .65rem;  }
+.rel-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem 1.25rem; margin: 1rem 0; }
+.rel-fields label, .rel-results thead { font-size: .875rem; font-weight: 600; }
+.rel-fields input { display: block; width: 100%; min-width: 0; margin-top: .25rem; padding: .6rem .75rem; border: 1px solid #93aab6; border-radius: 6px; background: white; color: var(--ink); font: inherit; font-weight: 400; }
+.rel-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; }
+.rel-actions small, .rel-results small { color: var(--muted); }
+.rel-results { margin-top: 1.8rem; }
+.rel-scroll { overflow-x: auto; margin-top: .85rem; }
+.rel-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .94rem; }
+.rel-results th, .rel-results td { padding: .7rem .85rem; text-align: end; border-bottom: 1px solid var(--rule); }
+.rel-results th:first-child { text-align: start; }
+.rel-results tbody th { font-weight: 500; }
+.rel-results small { display: block; font-weight: 400; overflow-wrap: anywhere; }
+.rel-results a { font-weight: 700; }
+.rel-note { padding-inline-start: .8rem; border-inline-start: 3px solid #bd904a; }
+@container (max-width: 34rem) {
+  .rel-fields { grid-template-columns: 1fr; }
+  .rel-results table { min-width: 32rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rel-results { animation: release-appear 180ms ease-out; }
+  @keyframes release-appear { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+}

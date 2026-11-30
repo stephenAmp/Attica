@@ -9,9 +9,9 @@ export async function getTrace(tenant: string, trace: string, signal?: AbortSign
   return data;
 }
 
-export async function listTraces(tenant: string, limit: number, offset: number, signal?: AbortSignal) {
+export async function listTraces(tenant: string, limit: number, offset: number, signal?: AbortSignal, filters?: Record<string, string>) {
   const { data } = await api.get<{ total: number; traces: Summary[] }>(
-    Endpoints.traces.list(tenant), { params: { limit, offset }, signal },
+    Endpoints.traces.list(tenant), { params: { ...filters, limit, offset }, signal },
   );
   return data;
 }

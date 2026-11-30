@@ -10,7 +10,7 @@ export interface ReleaseFilters {
 export interface ReleaseMetrics {
     trace_count: number
     call_count: number 
-    trace_with_failed_calls: number
+    traces_with_failed_calls: number
     failed_call_trace_rate:  number | null
     calls_per_trace: number | null
     input_tokens_per_trace: number | null

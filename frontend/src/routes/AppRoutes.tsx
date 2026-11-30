@@ -2,7 +2,6 @@ import {
   Routes,
   Route,
   Navigate,
-  useLocation,
 } from "react-router-dom";
 
 import LoginPage from "../pages/LoginPage";
@@ -38,20 +37,6 @@ function HomeRedirect() {
 }
 
 
-function ReleasesPlaceholder() {
-  const location = useLocation();
-
-  return (
-    <div>
-      <h1>Releases</h1>
-      <p>Release comparison is coming soon.</p>
-
-      <pre>{location.search}</pre>
-    </div>
-  );
-}
-
-
 export default function AppRoutes() {
   return (
     <Routes>
@@ -73,7 +58,7 @@ export default function AppRoutes() {
 
         <Route
           path={AppPaths.releases.path}
-          element={<ReleasesPlaceholder />}
+          element={<WorkspacePage releases />}
         />
       </Route>
 

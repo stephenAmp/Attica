@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { batchIngestionUrl, issueServiceKey } from "../api/workspace";
+import { batchIngestionUrl } from "../api/workspace";
+import { ingestionKeysQuery, issueServiceKey } from "../api/ingestionKeys";
 import { getTrace } from "../api/traces";
 import { createSampleInteraction } from "../features/onboarding/sampleInteraction";
 import unboxing from "../assets/doodle-unboxing.svg";
@@ -11,24 +12,24 @@ import meditating from "../assets/doodle-meditating.svg";
 import "./ConnectService.css";
 
 const steps = [
-  { label: "Service key", title: "Get a service key", image: unboxing },
+  { label: "Service key", title: "Name your service key", image: unboxing },
   { label: "Test interaction", title: "Send a test interaction", image: sprinting },
   { label: "Verification", title: "Check the connection", image: meditating },
 ] as const;
 
 interface Props {
   tenant: string;
-  admin: boolean;
-  received: boolean;
-  openDashboard: () => void;
+  close: () => void;
 }
 
-export default function ConnectService({ tenant, admin, received, openDashboard }: Props) {
+export default function ConnectService({ tenant, close }: Props) {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const heading = useRef<HTMLHeadingElement>(null);
   const [name, setName] = useState("");
-  const [secret, setSecret] = useState("");
+  const queryClient = useQueryClient();
+  const [issuedKey, setIssuedKey] = useState<{ id: string; secret: string }>();
+  const secret = issuedKey?.secret ?? "";
   const [issuing, setIssuing] = useState(false);
   const [keyError, setKeyError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -55,7 +56,8 @@ export default function ConnectService({ tenant, admin, received, openDashboard 
     setIssuing(true);
     setKeyError("");
     try {
-      setSecret(await issueServiceKey(tenant, name.trim()));
+      setIssuedKey(await issueServiceKey(tenant, name.trim()));
+      void queryClient.invalidateQueries({ queryKey: ingestionKeysQuery(tenant) });
     } catch (error) {
       const status = isAxiosError(error) && error.response?.status;
       setKeyError(status === 403 ? "An administrator must issue this key."
@@ -77,7 +79,7 @@ export default function ConnectService({ tenant, admin, received, openDashboard 
 
   return <div className="connect-service">
     <header className="ws-intro">
-      <div><h1>Connect a service</h1><p>Send a model call from your service to this workspace, then open its trace.</p></div>
+      <div><h1>Add ingestion key</h1><p>Create a key for one service, then verify its first interaction.</p></div>
 
     </header>
 
@@ -92,8 +94,8 @@ export default function ConnectService({ tenant, admin, received, openDashboard 
       <h2 id="connect-heading" ref={heading} tabIndex={-1}>{steps[step].title}</h2>
       <div className="connect-steps">
         {step === 0 && <>
-        <p>Use an existing ingestion key or {admin ? "create one for this service." : "ask a workspace admin for one."}</p>
-        {admin && (secret ? <div>
+        <p>Choose a name you’ll recognize when you review or revoke this key.</p>
+        {secret ? <div>
           <label htmlFor="issued-key">Save this key now. It’s shown once.</label>
           <div className="connect-input"><input id="issued-key" value={secret} readOnly onFocus={e => e.target.select()} />
           <button onClick={() => copy(secret, "Key")}>Copy key</button></div>
@@ -102,7 +104,7 @@ export default function ConnectService({ tenant, admin, received, openDashboard 
           <div className="connect-input"><input id="service-name" placeholder="support-api-dev" maxLength={100}
             required value={name} onChange={e => setName(e.target.value)} />
           <button className="ws-primary" disabled={issuing || !name.trim()}>{issuing ? "Creating…" : "Create key"}</button></div>
-        </form>)}
+        </form>}
         {keyError && <p role="alert">{keyError}</p>}
         </>}
         {step === 1 && <>
@@ -115,17 +117,18 @@ export default function ConnectService({ tenant, admin, received, openDashboard 
           ? "Could not check the test trace. Try again." : "Waiting for the test interaction from this command…"}</p>
         <div className="connect-actions">{verified ? <Link to={"?view=traces&trace=" + encodeURIComponent(sample.trace)}>Open test trace →</Link>
           : <button disabled={verification.isFetching} onClick={() => verification.refetch()}>{verification.isFetching ? "Checking…" : "Check now"}</button>}
-        {received && <button onClick={openDashboard}>Open dashboard</button>}</div>
+</div>
         </>}
         <p role="status" className="connect-feedback">{feedback}</p>
       </div>
       <img src={steps[step].image} alt="" className="connect-art" />
     </section>
     <footer className="connect-controls">
+      <button disabled={issuing} onClick={close}>{issuedKey ? "Return to keys" : "Cancel"}</button>
       {step > 0 && <button onClick={() => moveTo(step - 1)}>Back</button>}
-      {step < 2 && (
+      {step < 2 && (step !== 0 || secret) && (
         <button className="ws-primary" disabled={issuing} onClick={() => moveTo(step + 1)}>
-          {step === 1 ? "Verify interaction" : secret ? "Continue" : "Use an existing key"}
+          {step === 1 ? "Verify interaction" : "Continue"}
         </button>
       )}
     </footer>

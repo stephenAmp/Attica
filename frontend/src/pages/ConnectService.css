@@ -74,7 +74,7 @@
   .connect-progress li::after { display: none; }
 }
 @media (max-height: 680px) and (min-width: 761px) {
-  .workspace-ui:has(.connect-service) .ws-layout { padding-block: 1.25rem; }
+  .workspace-ui:has(.connect-service) .ws-layout main { margin-block: 1.25rem; }
 }
 
 .connect-verified::before {
@@ -116,3 +116,41 @@
     to { transform: scale(1); }
   }
 }
+
+.connect-service .integration-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  border-bottom: 1px solid var(--rule);
+}
+.integration-header button { flex-shrink: 0; }
+
+.integration-header { justify-content: space-between; }
+.key-tools, .key-dialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.key-tools { margin-block: 1.25rem .85rem; }
+.key-tools input[type=search], .key-tools select, .key-tools summary {
+  box-sizing: border-box; min-height: 44px; max-width: 100%; padding: .6rem .85rem;
+  border: 1px solid var(--rule); border-radius: 6px; background: white; color: var(--ink); font: inherit;
+}
+.key-tools input[type=search] { flex: 1 1 15rem; min-width: 0; }
+.key-tools details { position: relative; margin-inline-start: auto; }
+.key-options { position: absolute; z-index: 2; inset-inline-end: 0; width: 10rem; padding: .5rem;
+  background: white; border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 24px #132c3f18; }
+.key-options label { display: flex; align-items: center; gap: .6rem; padding: .45rem; cursor: pointer; }
+.key-grid { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+.key-grid table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.key-grid th, .key-grid td { text-align: start; padding: .75rem 1rem; border-bottom: 1px solid var(--rule); }
+.key-grid thead { background: #f4f8fa; color: var(--muted); }
+.key-grid tbody tr:last-child > * { border-bottom: 0; }
+.key-grid th[scope=row] { min-width: 8rem; overflow-wrap: anywhere; }
+.key-grid td:last-child { text-align: end; white-space: nowrap; }
+.key-grid .key-status { display: inline-block; padding: .13rem .65rem; border-radius: 1rem; background: #e0f2e9; color: #225f46; }
+.key-grid .key-status.revoked { background: #eef1f3; color: #495762; }
+.workspace-ui .key-revoke { color: #99372d; }
+.key-dialog { width: min(27rem, calc(100% - 2rem)); box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--rule);
+  border-radius: 12px; color: var(--ink); box-shadow: 0 16px 60px #132c3f26; overflow-wrap: anywhere; }
+.key-dialog::backdrop { background: #132c3f75; }
+.key-dialog h2 { margin: 0; }
+.key-dialog footer { justify-content: flex-end; margin-top: 1.3rem; }
+.workspace-ui .key-dialog .key-revoke { background: #99372d; color: white; border-color: #99372d; }
