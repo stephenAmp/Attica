@@ -5,7 +5,7 @@ import type { ReleaseFilters } from "../features/releases/types";
 
 export default function ReleasesPage(){
     const { tenantId = "" } = useParams();
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [searchParams] = useSearchParams();
 
     const filters: ReleaseFilters = {
         feature: searchParams.get("feature") ?? "",
@@ -16,7 +16,7 @@ export default function ReleasesPage(){
         end_time: searchParams.get("end_time") ?? "",
     };
 
-    const comparison = useReleaseComparison(tenantId, filters);
+    useReleaseComparison(tenantId, filters);
 
     return(
        <div>

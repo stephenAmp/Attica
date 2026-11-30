@@ -32,3 +32,10 @@ class TenantRead(BaseModel):
     email: EmailStr
     phone: str | None = None
     location: str | None = None
+
+
+class WorkspaceOverview(BaseModel):
+    interactions: int
+    traces: int
+    failed_calls: int
+    tokens: int

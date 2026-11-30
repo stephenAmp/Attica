@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.api import tenant as tenant_api
 from app.api import browser_auth, ingestion_keys, interaction, outcome, release, trace
 from app.utils.token import create_access_token
 from app.models.general import (
@@ -72,6 +73,7 @@ async def timeline_db_client():
                 )
 
             app = FastAPI()
+            app.include_router(tenant_api.router)
             app.include_router(browser_auth.router)
             app.include_router(interaction.router)
             app.include_router(trace.router)
@@ -555,3 +557,30 @@ async def test_browser_session_lifecycle(timeline_db_client):
     assert settings.csrf_cookie_name not in client.cookies
     client.cookies.set(settings.session_cookie_name, token)
     assert (await client.get("/auth/me")).status_code == 401
+
+
+@pytest.mark.anyio
+async def test_workspace_overview_after_first_service_batch(timeline_db_client):
+    client, tenant, other, sessions = timeline_db_client
+    base = f"/tenants/{tenant}"
+    async with sessions.begin() as db:
+        admin = Role(name="admin")
+        db.add(admin)
+        await db.flush()
+        membership = (await db.scalars(select(UserTenants).where(UserTenants.tenant_id == tenant))).one()
+        membership.role_id = admin.id
+    empty = dict(interactions=0, traces=0, failed_calls=0, tokens=0)
+    assert (await client.get(base + "/overview")).json() == empty
+    key = await client.post(base + "/ingestion-keys", json={"name": "first-service"})
+    assert key.status_code == 201
+    bearer = client.headers.pop("Authorization")
+    payload = {"items": [{"idempotency_key": "first", "interaction": {
+        "occurred_at": "2020-01-01T00:00:00Z", "model": "example", "status": "error",
+        "latency_ms": 10, "input_token": 3, "output_token": 0,
+    }}]}
+    accepted = await client.post(base + "/interactions/batch", json=payload,
+                                 headers={"X-Attica-API-Key": key.json()["api_key"]})
+    assert accepted.status_code == 201, accepted.text
+    client.headers["Authorization"] = bearer
+    assert (await client.get(base + "/overview")).json() == dict(interactions=1, traces=0, failed_calls=1, tokens=3)
+    assert (await client.get(f"/tenants/{other}/overview")).json() == empty

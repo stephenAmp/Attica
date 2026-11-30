@@ -1,0 +1,67 @@
+body:has(.attica-login) { margin: 0; }
+.attica-login, .attica-login * { box-sizing: border-box; }
+.attica-login {
+  --ink: #10263a;
+  --muted: #506374;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  color: var(--ink);
+  background: #fbfcfd;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+.login-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(24px, 4.5vw, 72px);
+}
+.login-brand { display: block; width: clamp(174px, 15vw, 214px); height: auto; }
+.login-content { width: min(100%, 25rem); place-self: center; margin-block: 56px; }
+.login-content h1 {
+  font-size: clamp(2.15rem, 3.45vw, 3.55rem);
+  font-weight: 620;
+  letter-spacing: -.058em;
+  line-height: 1.07;
+  margin: 0;
+}
+.login-intro { color: var(--muted); line-height: 1.6; margin: 14px 0 36px; }
+.login-content label { display: block; font-size: .875rem; font-weight: 600; margin: 22px 0 9px; }
+.login-content input {
+  width: 100%; height: 50px; border: 1px solid #8999a6; border-radius: 7px;
+  background: #fff; color: var(--ink); padding: 0 14px; font: inherit;
+}
+.login-content input::placeholder { color: #627482; }
+.login-password { position: relative; }
+.login-password input { padding-right: 70px; }
+.login-password button {
+  position: absolute; right: 4px; top: 4px; height: 42px; min-width: 54px; border: 0;
+  border-radius: 4px; background: transparent; color: #325c70; font-size: .82rem;
+  font-family: inherit; font-weight: 600; cursor: pointer;
+}
+.login-submit {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 26px;
+  width: 100%; min-height: 50px; padding: 12px 18px; border-radius: 7px; border: 0;
+  color: white; background: #0b5272; cursor: pointer; font: inherit; font-weight: 600;
+}
+.login-submit span { font-size: 1.35rem; line-height: 1; }
+.login-submit:hover { background: #083e58; }
+.login-submit:disabled { opacity: .72; cursor: wait; }
+.login-password button:hover { background: #eef4f6; }
+.attica-login :focus-visible { outline: 3px solid #0782ae; outline-offset: 2px; }
+.login-content [role="alert"] { color: #973d30; line-height: 1.5; }
+.login-sheet footer { color: var(--muted); font-size: .83rem; line-height: 1.6; }
+.login-sheet footer strong { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .login-content { animation: login-enter 320ms ease-out both; }
+  .login-submit span { transition: transform 160ms ease; }
+  .login-submit:hover span { transform: translateX(3px); }
+  @keyframes login-enter { from { opacity: 0; transform: translateY(5px); } }
+}
+@media (max-width: 720px) {
+  .attica-login { grid-template-columns: 1fr; }
+  .login-sheet { min-height: 94svh; }
+  .login-sheet { padding: 28px max(24px, calc((100vw - 26rem) / 2)); }
+  .login-content { width: 100%; }
+}

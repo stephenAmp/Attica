@@ -1,11 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_current_user, get_tenant_membership, TenantSpecificRateLimiter, RateLimiter
-from app.models.general import User, UserTenants
-from app.schema.tenant import TenantCreate, TenantRead
+from app.models.general import User, UserTenants, Interaction
+from app.schema.tenant import TenantCreate, TenantRead, WorkspaceOverview
 from app.services.tenant import TenantService
 from app.api.edition import require_cloud_edition
 from app.storage.postgres import get_session
@@ -36,3 +37,19 @@ async def get_tenant(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> TenantRead:
     return await TenantService(session).getTenant(membership.tenant_id)
+
+
+@router.get("/{tenant_id}/overview", response_model=WorkspaceOverview)
+async def workspace_overview(
+    membership: Annotated[UserTenants, Depends(get_tenant_membership)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> WorkspaceOverview:
+    statement = select(
+        func.count().label("interactions"),
+        func.count(func.distinct(Interaction.trace_id)).label("traces"),
+        func.count().filter(Interaction.status == "error").label("failed_calls"),
+        (func.coalesce(func.sum(Interaction.input_token), 0)
+         + func.coalesce(func.sum(Interaction.output_token), 0)).label("tokens"),
+    ).where(Interaction.tenant_id == membership.tenant_id)
+    row = (await session.execute(statement)).mappings().one()
+    return WorkspaceOverview.model_validate(row)

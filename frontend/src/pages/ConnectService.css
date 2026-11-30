@@ -1,0 +1,118 @@
+.connect-service {
+  --wizard-gap: clamp(1rem, 2.8vh, 1.75rem);
+  container-type: inline-size;
+  width: min(100%, 64rem);
+  margin-inline: auto;
+}
+.connect-service .ws-intro {
+  display: block;
+  padding: 0 0 var(--wizard-gap);
+}
+.connect-service .ws-intro p { max-width: 58ch; margin: .65rem 0 0; }
+.connect-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0;
+  padding: 0 0 var(--wizard-gap);
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+.connect-progress li { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .9rem; }
+.connect-progress li:not(:last-child)::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.connect-progress span {
+  display: grid; place-items: center; flex: none;
+  width: 1.75rem; height: 1.75rem; border: 1px solid var(--rule); border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.connect-progress [aria-current] { color: var(--accent); font-weight: 650; }
+.connect-progress [aria-current] span { background: var(--accent); color: white; }
+.connect-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: "title art" "body art";
+  align-content: center;
+  gap: .8rem clamp(1.5rem, 4cqi, 3rem);
+  padding-block: var(--wizard-gap);
+}
+.connect-stage h2 { grid-area: title; align-self: end; }
+.connect-steps { grid-area: body; min-width: 0; }
+.connect-steps > * + * { margin-top: 1rem; }
+.connect-steps p { max-width: 56ch; margin: 0 0 1rem; }
+.connect-art {
+  grid-area: art; align-self: center; justify-self: center;
+  width: 100%; height: clamp(9rem, 29svh, 18rem); object-fit: contain;
+}
+.connect-steps label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
+.connect-input, .connect-actions, .connect-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.connect-input input {
+  flex: 1 1 12rem; min-width: 0; padding: .65rem .8rem; border-radius: 6px;
+  border: 1px solid #879da9; font: inherit; color: var(--ink);
+}
+.connect-service button { min-height: 44px; }
+.connect-steps summary { color: var(--accent); width: fit-content; padding-block: .35rem; }
+.connect-steps pre {
+  max-height: clamp(9rem, 25svh, 16rem); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: #152e40; color: #f0f7fb; padding: 1rem; border-radius: 7px; font-size: .875rem;
+}
+.connect-service .connect-feedback { color: var(--accent); margin: .75rem 0 0; }
+.connect-feedback:empty { display: none; }
+.connect-steps [role=alert] { color: #91392f; }
+.connect-controls { border-top: 1px solid var(--rule); padding-block: 1rem; }
+.connect-controls .ws-primary { margin-inline-start: auto; }
+
+@container (max-width: 36rem) {
+  .connect-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 22%);
+    grid-template-areas: "title art" "body body";
+    gap: .8rem 1rem;
+  }
+  .connect-stage h2 { align-self: center; }
+  .connect-art { height: clamp(4rem, 14svh, 6rem); }
+  .connect-progress { gap: .5rem; }
+  .connect-progress li { flex-direction: column; gap: .35rem; text-align: center; line-height: 1.3; }
+  .connect-progress li::after { display: none; }
+}
+@media (max-height: 680px) and (min-width: 761px) {
+  .workspace-ui:has(.connect-service) .ws-layout { padding-block: 1.25rem; }
+}
+
+.connect-verified::before {
+  content: "✓" / "";
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-inline-end: .45rem;
+  border-radius: 50%;
+  background: #ddf3ec;
+  color: #17624e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .connect-stage { --step-offset: .55rem; }
+  .connect-stage[data-direction="back"] { --step-offset: -.55rem; }
+  .connect-stage h2, .connect-steps {
+    animation: connect-step-enter 200ms ease-out both;
+  }
+  .connect-art {
+    animation: connect-art-enter 300ms cubic-bezier(.2,.7,.25,1) both;
+  }
+  .connect-progress span {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  .connect-verified::before { animation: connect-confirm 220ms ease-out both; }
+
+  @keyframes connect-step-enter {
+    from { opacity: .35; transform: translateX(var(--step-offset)); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes connect-art-enter {
+    from { opacity: 0; transform: translateX(var(--step-offset)) scale(.97); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes connect-confirm {
+    from { transform: scale(.75); }
+    to { transform: scale(1); }
+  }
+}

@@ -1,0 +1,20 @@
+.login-stories { position: relative; align-self: center; margin: 12px 12px 12px 0; border-radius: 14px; overflow: hidden; background: white; }
+.stories-window { height: calc(100svh - 24px); min-height: 470px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; }
+.stories-window::-webkit-scrollbar { display: none; }
+.attica-login .stories-window:focus-visible { outline-offset: -4px; }
+.story-print {
+  height: 100%; display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(22px, 4vw, 70px) clamp(22px, 3.6vw, 64px) 62px;
+  color: var(--ink); overflow: hidden;
+}
+.story-print h2 { margin: 0; max-width: 14ch; font-family: inherit; font-size: clamp(2.1rem, 3.6vw, 4rem); font-weight: 620; line-height: 1.04; letter-spacing: -.055em; text-wrap: balance; }
+.story-print p { margin: 17px 0 0; max-width: 43ch; font-size: clamp(.94rem, 1.12vw, 1.1rem); line-height: 1.5; }
+.story-print img { display: block; width: 100%; min-height: 0; max-height: 55%; object-fit: contain; margin-top: 22px; }
+.story-controls { position: absolute; right: 18px; bottom: 14px; display: flex; gap: 5px; }
+.story-controls button { font: 1.15rem/1 sans-serif; width: 44px; height: 44px; border: 1px solid #829cab; background: #f8fcff; color: var(--ink); border-radius: 50%; cursor: pointer; }
+.story-controls button:hover { background: white; }
+@media (max-width: 720px) {
+  .login-stories { margin: 0 12px 12px; }
+  .stories-window { height: min(680px, 82svh); min-height: 470px; overscroll-behavior-y: auto; }
+  .story-print { padding: 28px 24px 64px; }
+}
