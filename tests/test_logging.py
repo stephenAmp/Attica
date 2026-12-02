@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException
 from structlog.testing import capture_logs
 
 import app.api.middleware.request_logging as middleware
-from app.api.middleware.request_size import RequestSizeLimitMiddleware
+from app.api.middleware.request_size import MAX_REQUEST_SIZE, RequestSizeLimitMiddleware
 from app.schema.interaction import InteractionCreate, InteractionRead
 from app.services.interaction import InteractionService
 
@@ -77,7 +77,7 @@ def test_error_responses_have_request_ids(status):
             transport=httpx.ASGITransport(app), base_url="http://test"
         ) as client:
             if status == 413:
-                response = await client.post("/", content=b"x" * 65537)
+                response = await client.post("/", content=b"x" * (MAX_REQUEST_SIZE + 1))
             elif status == 422:
                 response = await client.post("/", content=b"not-json")
             else:
@@ -206,6 +206,7 @@ def test_ingestion_outcomes(existing):
     second = Mock()
     second.scalar_one.return_value = record
     session = AsyncMock()
+    session.add = Mock()
     session.execute.side_effect = [first, second]
     response, outcome = asyncio.run(
         InteractionService(session).createInteraction(

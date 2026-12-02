@@ -1,6 +1,7 @@
 """Set TEST_DATABASE_URL to an asyncpg test database with CREATE SCHEMA access."""
 
 import os
+from urllib.parse import quote
 from uuid import UUID, uuid4
 
 import httpx
@@ -102,7 +103,7 @@ async def test_trace_orders_calls_deduplicates_replay_and_isolates_tenants(
     timeline_client,
 ):
     client, tenant_a, tenant_b = timeline_client
-    trace_id = "checkout-42"
+    trace_id = "checkout/42"
     success = dict(
         trace_id=trace_id,
         occurred_at="2026-01-01T00:00:02Z",
@@ -136,7 +137,7 @@ async def test_trace_orders_calls_deduplicates_replay_and_isolates_tenants(
     assert await submit(tenant_a, "attempt-2", success) == second
     await submit(tenant_b, "attempt-1", dict(success, input_token=999))
 
-    response = await client.get(f"/tenants/{tenant_a}/traces/{trace_id}")
+    response = await client.get(f"/tenants/{tenant_a}/traces/{quote(trace_id, safe='')}")
     assert response.status_code == 200, response.text
     timeline = response.json()
     assert timeline["tenant_id"] == str(tenant_a)
@@ -354,7 +355,8 @@ async def test_metadata_only_failed_call_and_outcome(timeline_db_client):
 
 
 @pytest.mark.anyio
-async def test_ingestion_key_lifecycle(timeline_db_client):
+async def test_ingestion_key_lifecycle(timeline_db_client, monkeypatch):
+    monkeypatch.setattr(interaction.limiter, 'requests_limit', 5)
     client, tenant, other, sessions = timeline_db_client
     base = f"/tenants/{tenant}"
     keys = f"{base}/ingestion-keys"

@@ -4,7 +4,6 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.exc import IntegrityError
 
 from app.main import app
 from app.models.general import Tenant, User, UserTenants
@@ -48,31 +47,18 @@ def tenant_client(monkeypatch):
         app.dependency_overrides.update(previous)
 
 
-def test_creator_gets_admin_membership_before_commit(tenant_client):
-    client, db, user, tenant, admin_id = tenant_client
-
-    async def check_commit():
-        membership = db.add.call_args.args[0]
-        assert membership.user_id == user.id
-        assert membership.tenant_id == tenant.id
-        assert membership.role_id == admin_id
-
-    db.commit.side_effect = check_commit
+def test_community_rejects_tenant_creation(tenant_client):
+    client, db, *_ = tenant_client
     response = client.post("/tenants", json=PAYLOAD)
-    assert response.status_code == 201
-    assert response.json()["id"] == str(tenant.id)
-    db.get.assert_awaited_once_with(User, user.id)
-    params = db.execute.call_args.args[0].compile().params
-    assert params["name"] == "Example"
-    assert params["phone"] is None
-    assert "admin" in db.scalar.call_args.args[0].compile().params.values()
-    db.commit.assert_awaited_once()
-    db.rollback.assert_not_awaited()
+    assert response.status_code == 403
+    assert response.json()["detail"] == "This operation is unavailable in community edition"
+    db.execute.assert_not_awaited()
+    db.commit.assert_not_awaited()
 
 
 @pytest.mark.parametrize("kind", ["missing", "invalid", "expired", "bad_subject"])
-def test_invalid_token_cannot_create_tenant(tenant_client, kind):
-    client, db, user, _, _ = tenant_client
+def test_invalid_token_cannot_read_tenant(tenant_client, kind):
+    client, db, user, tenant, _ = tenant_client
     if kind == "missing":
         del client.headers["Authorization"]
     elif kind == "invalid":
@@ -84,7 +70,7 @@ def test_invalid_token_cannot_create_tenant(tenant_client, kind):
             expires_delta=timedelta(seconds=-1) if kind == "expired" else None,
         )
         client.headers["Authorization"] = "Bearer " + token
-    response = client.post("/tenants", json=PAYLOAD)
+    response = client.get(f"/tenants/{tenant.id}")
     assert response.status_code == 401
     db.get.assert_not_awaited()
     db.execute.assert_not_awaited()
@@ -92,56 +78,13 @@ def test_invalid_token_cannot_create_tenant(tenant_client, kind):
 
 @pytest.mark.parametrize("deleted", [True, False])
 def test_current_database_account_status_is_checked(tenant_client, deleted):
-    client, db, user, _, _ = tenant_client
+    client, db, user, tenant, _ = tenant_client
     if deleted:
         db.get.return_value = None
     else:
         user.is_active = False
-    response = client.post("/tenants", json=PAYLOAD)
+    response = client.get(f"/tenants/{tenant.id}")
     assert response.status_code == (401 if deleted else 403)
-    db.execute.assert_not_awaited()
-
-
-def test_missing_admin_role_creates_nothing(tenant_client):
-    client, db, *_ = tenant_client
-    db.scalar.return_value = None
-    assert client.post("/tenants", json=PAYLOAD).status_code == 503
-    db.execute.assert_not_awaited()
-    db.add.assert_not_called()
-    db.commit.assert_not_awaited()
-    db.rollback.assert_awaited_once()
-
-
-def test_duplicate_email_adds_no_membership(tenant_client):
-    client, db, *_ = tenant_client
-    db.execute.return_value.scalar_one_or_none.return_value = None
-    assert client.post("/tenants", json=PAYLOAD).status_code == 409
-    db.add.assert_not_called()
-    db.commit.assert_not_awaited()
-    db.rollback.assert_awaited_once()
-
-
-def test_membership_failure_rolls_back_tenant(tenant_client):
-    client, db, *_ = tenant_client
-    db.commit.side_effect = IntegrityError("INSERT user_tenant", {}, Exception())
-    with pytest.raises(IntegrityError):
-        client.post("/tenants", json=PAYLOAD)
-    db.add.assert_called_once()
-    db.rollback.assert_awaited_once()
-
-
-@pytest.mark.parametrize(
-    "extra",
-    [
-        {"creator_id": str(uuid4())},
-        {"role_id": str(uuid4())},
-        {"owner_email": "someone@example.com"},
-        {"name": "   "},
-    ],
-)
-def test_request_cannot_choose_owner_or_role(tenant_client, extra):
-    client, db, *_ = tenant_client
-    assert client.post("/tenants", json={**PAYLOAD, **extra}).status_code == 422
     db.execute.assert_not_awaited()
 
 

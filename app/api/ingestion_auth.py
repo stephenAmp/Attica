@@ -24,7 +24,7 @@ class IngestionPrincipal:
     source_id: UUID
 
 
-async def get_ingestion_principal(
+async def authenticate_ingestion(
     tenant_id: UUID,
     request: Request,
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -63,5 +63,18 @@ async def get_ingestion_principal(
         await write_role(membership, session)
         principal = IngestionPrincipal(membership.tenant_id, "user", user.id)
 
-    limiter.check(request, principal.tenant_id)
     return principal
+
+
+def limited_ingestion(checker: TenantSpecificRateLimiter):
+    async def dependency(
+        request: Request,
+        principal: Annotated[IngestionPrincipal, Depends(authenticate_ingestion)],
+    ) -> IngestionPrincipal:
+        checker.check(request, principal.tenant_id)
+        return principal
+
+    return dependency
+
+
+get_ingestion_principal = limited_ingestion(limiter)

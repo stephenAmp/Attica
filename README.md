@@ -1,7 +1,6 @@
 # Attica
 
-An AI interaction data plane. This scaffold prepares the API and database;
-the Week 1 ingestion features are yours to implement.
+It enables teams to track AI interactions, investigate traces, monitor token consumption, compare releases and connect AI performance to real-world business outcomes
 
 ## Start locally
 

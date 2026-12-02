@@ -13,7 +13,7 @@ from fastapi import Query
 
 router = APIRouter(prefix="/tenants/{tenant_id}/traces", tags=["traces"])
 
-@router.get("/{trace_id}", response_model = TraceRead)
+@router.get("/{trace_id:path}", response_model = TraceRead)
 async def get_trace(
     trace_id: str, 
     membership: Annotated[UserTenants, Depends(get_tenant_membership)], 
