@@ -5,7 +5,7 @@ x-backend: &backend
   pull_policy: never
   environment:
     ATTICA_EDITION: community
-    APP_ENV: production
+    APP_ENV: ${APP_ENV:-production}
     DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY}
     ACCESS_TOKEN_EXPIRY_MINS: ${ACCESS_TOKEN_EXPIRY_MINS:-15}
