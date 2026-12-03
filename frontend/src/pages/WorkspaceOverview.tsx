@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { WorkspaceOverview as OverviewMetrics } from "../api/workspace";
 import WorkspaceTraces from "./WorkspaceTraces";
 
@@ -31,7 +32,15 @@ export default function WorkspaceOverview({ tenant, workspaceName, metrics }: Pr
           </div>
         ))}
       </dl>
-      <WorkspaceTraces tenant={tenant} compact />
+      {metrics.interactions === 0 ? (
+        <section>
+          <h2>No interactions yet</h2>
+          <p>Connect a service to see its usage and traces here.</p>
+          <Link to="?view=setup">Open Integration</Link>
+        </section>
+      ) : (
+        <WorkspaceTraces tenant={tenant} compact />
+      )}
     </>
   );
 }

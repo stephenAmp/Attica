@@ -23,7 +23,7 @@ async def main():
     try:
         await publish_outbox(
             session_factory=session_factory,
-            bootstrap_servers="localhost:9093",
+            bootstrap_servers=settings.kafka_bootstrap_servers,
         )
     finally:
         await engine.dispose()

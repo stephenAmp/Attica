@@ -10,7 +10,7 @@ from app.models.general import User
 from app.services.current_user import get_current_user_profile
 from starlette.concurrency import run_in_threadpool
 from app.utils.security import verify_password
-from app.schema.session import BrowserLogin
+from app.schema.session import BrowserLogin, CurrentUserRead
 from fastapi import HTTPException, Response
 
 settings = Settings()
@@ -50,7 +50,7 @@ class SessionService:
 
 
 
-    async def browserLogin(self, data: BrowserLogin, response: Response):
+    async def authenticate_workspace_user(self, data: BrowserLogin) -> CurrentUserRead:
         user = await self.db.scalar(select(User).where(User.email == data.email.lower()))
     
         if user is None or not user.is_active:
@@ -60,8 +60,11 @@ class SessionService:
         if not valid_password:
             raise HTTPException(status_code = 401, detail = "Invalid email or password")
     
-        profile = await get_current_user_profile(self.db, user.id)
-        token, csrf_token = await self.createSession(user.id)
+        return await get_current_user_profile(self.db, user.id)
+
+    async def browserLogin(self, data: BrowserLogin, response: Response):
+        profile = await self.authenticate_workspace_user(data)
+        token, csrf_token = await self.createSession(profile.id)
     
         await self.db.commit()
     

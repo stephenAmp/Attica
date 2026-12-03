@@ -18,7 +18,7 @@ async def main():
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
     try:
-        await consume_interactions(session_factory=session_factory, bootstrap_servers="localhost:9093")
+        await consume_interactions(session_factory=session_factory, bootstrap_servers=settings.kafka_bootstrap_servers)
     finally:
         await engine.dispose()
 

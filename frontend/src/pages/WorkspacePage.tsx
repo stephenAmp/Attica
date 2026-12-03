@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getWorkspaceOverview } from "../api/workspace";
 import appIcon from "../assets/brand/attica-icon.svg";
@@ -65,8 +65,6 @@ export default function WorkspacePage({ releases = false }: { releases?: boolean
     );
   } else if (!metrics) {
     content = <p role="status">Loading workspace…</p>;
-  } else if (metrics.interactions === 0) {
-    return <Navigate to="?view=setup" replace />;
   } else {
     content = <WorkspaceOverview tenant={tenant} workspaceName={user.workspace.name} metrics={metrics} />;
   }

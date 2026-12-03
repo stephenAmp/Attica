@@ -34,7 +34,7 @@ class BootstrapService:
             instance = (await self.db.execute(statement)).scalar_one()
 
             if instance.initialized_at is not None:
-                raise BootstrapError("Attica has already been initialized")
+                raise BootstrapError("Attica already has an existing workspace. Kindly login")
 
             # check if atleast one user exists
             has_users = await self.db.scalar(
